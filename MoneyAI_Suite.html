@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyAI Suite — 3 Outils pour Gagner de l'Argent</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #c8ff00;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --card: #161622;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; overflow-x: hidden; }
+
+  .header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; }
+  .logo span { color: var(--accent); }
+  .badge { background: var(--accent); color: #000; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 100px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .tabs { display: flex; gap: 4px; padding: 20px 32px 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 10px 20px; cursor: pointer; font-size: 12px; font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.5px; border-radius: 8px 8px 0 0; border: 1px solid transparent; border-bottom: none; color: var(--muted); transition: all 0.2s; background: none; text-transform: uppercase; white-space: nowrap; }
+  .tab:hover { color: var(--text); background: var(--surface); }
+  .tab.active { color: var(--accent); background: var(--surface); border-color: var(--border); border-bottom-color: var(--surface); margin-bottom: -1px; }
+
+  .panels { padding: 32px; max-width: 900px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .section-title span { color: var(--accent); }
+  .section-desc { color: var(--muted); font-size: 12px; line-height: 1.6; margin-bottom: 24px; }
+
+  .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--accent); }
+
+  .form-grid { display: grid; gap: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 8px; }
+  input, select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; padding: 12px 16px; border-radius: 8px; transition: border-color 0.2s; outline: none; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { padding: 6px 14px; border-radius: 100px; border: 1px solid var(--border); font-size: 11px; cursor: pointer; transition: all 0.15s; color: var(--muted); user-select: none; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.selected { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+
+  .btn-generate { background: var(--accent); color: #000; border: none; padding: 14px 32px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,255,0,0.3); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 10px 20px; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+  .btn-secondary:hover { border-color: var(--muted); }
+
+  .output-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 24px; display: none; }
+  .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .output-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .copy-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-size: 11px; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.15s; }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .output-content { font-size: 13px; line-height: 1.8; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+
+  /* CHATBOT */
+  .chat-container { display: grid; grid-template-columns: 240px 1fr; gap: 20px; height: 500px; }
+  .chat-config { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .chat-config-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .chat-window { background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .bot-avatar { width: 32px; height: 32px; background: var(--accent3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .bot-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .bot-status { font-size: 10px; color: var(--accent); }
+  .status-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 4px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 12px; font-size: 12px; line-height: 1.6; animation: msgIn 0.2s ease; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+  .msg.user { background: var(--accent3); align-self: flex-end; color: #fff; }
+  .chat-input-row { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+  .chat-input { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px; padding: 9px 13px; border-radius: 8px; outline: none; }
+  .chat-input:focus { border-color: var(--accent3); }
+  .send-btn { background: var(--accent3); border: none; color: #fff; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 15px; transition: opacity 0.15s; flex-shrink: 0; }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+  .loading-dots span { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: bounce 1.2s infinite ease-in-out; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 600px) {
+    .panels { padding: 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: 1fr; }
+    .chat-container { grid-template-columns: 1fr; height: auto; }
+    .chat-config { display: none; }
+    .chat-window { height: 400px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Money<span>AI</span>.suite</div>
+  <div class="badge">✦ 3 outils actifs</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('social',this)">📱 Posts Social</button>
+  <button class="tab" onclick="switchTab('chatbot',this)">🤖 Chatbot Client</button>
+  <button class="tab" onclick="switchTab('ecom',this)">🛍️ Fiches Produits</button>
+</div>
+
+<div class="panels">
+
+  <!-- PANEL 1: POSTS SOCIAL -->
+  <div id="panel-social" class="panel active">
+    <div class="section-title">Générateur de <span>Posts Sociaux</span></div>
+    <div class="section-desc">Génère des posts Instagram & LinkedIn à revendre aux entrepreneurs. Comptez 15–50€ par post.</div>
+
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Revenu estimé / post</div><div class="stat-value">15–50€</div></div>
+      <div class="stat-card"><div class="stat-label">Temps de génération</div><div class="stat-value">~10s</div></div>
+      <div class="stat-card"><div class="stat-label">Posts possibles / heure</div><div class="stat-value">×20</div></div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="field">
+          <label>Plateforme</label>
+          <select id="s-platform">
+            <option>Instagram</option>
+            <option>LinkedIn</option>
+            <option>Instagram + LinkedIn</option>
+            <option>Twitter/X</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Secteur d'activité</label>
+          <input id="s-sector" placeholder="ex: coaching, restaurant, mode..." />
+        </div>
+      </div>
+      <div class="field">
+        <label>Sujet / Message clé</label>
+        <input id="s-topic" placeholder="ex: lancement d'un nouveau service, conseil du jour..." />
+      </div>
+      <div class="field">
+        <label>Ton</label>
+        <div class="chips" id="tone-chips">
+          <div class="chip selected" onclick="selectChip(this,'tone-chips')">Inspirant</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Professionnel</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Humour</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Éducatif</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Urgent / CTA fort</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Storytelling</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Options</label>
+        <div class="chips">
+          <div class="chip selected" onclick="this.classList.toggle('selected')">Emojis</div>
+          <div class="chip selected" onclick="this.classList.toggle('selected')">Hashtags</div>
+          <div class="chip" onclick="this.classList.toggle('selected')">Call-to-action</div>
+          <div class="chip" onclick="this.classList.toggle('selected')">Question finale</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-generate" id="btn-social" onclick="generateSocial()">⚡ Générer le post</button>
+    <div class="output-box" id="out-social">
+      <div class="output-header">
+        <span class="output-label">✦ Post généré</span>
+        <button class="copy-btn" onclick="copyOutput('content-social',this)">Copier</button>
+      </div>
+      <div class="output-content" id="content-social"></div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: CHATBOT -->
+  <div id="panel-chatbot" class="panel">
+    <div class="section-title">Chatbot <span>Client IA</span></div>
+    <div class="section-desc">Configure un assistant pour une PME. Proposez-le comme service à 100–500€/mois. Testez-le ici.</div>
+
+    <div class="chat-container">
+      <div class="chat-config">
+        <div class="chat-config-title">Configuration</div>
+        <div class="field">
+          <label>Nom du business</label>
+          <input id="bot-business" placeholder="ex: Salon Élégance" value="Mon Commerce" oninput="updateBotName(this.value)" />
+        </div>
+        <div class="field">
+          <label>Type de business</label>
+          <select id="bot-type">
+            <option>Restaurant</option>
+            <option selected>Salon de beauté</option>
+            <option>E-commerce</option>
+            <option>Coaching</option>
+            <option>Immobilier</option>
+            <option>Autre PME</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Infos clés (FAQ, horaires...)</label>
+          <textarea id="bot-info" rows="5" placeholder="Horaires, services, prix...">Ouvert lun-sam 9h-19h. Spécialiste en colorations naturelles. RDV par téléphone ou en ligne.</textarea>
+        </div>
+        <button class="btn-secondary" onclick="resetChat()">↺ Réinitialiser chat</button>
+      </div>
+
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="bot-avatar">🤖</div>
+          <div>
+            <div class="bot-name" id="bot-display-name">Mon Commerce</div>
+            <div class="bot-status"><span class="status-dot"></span>En ligne</div>
+          </div>
+        </div>
+        <div class="messages" id="chat-messages">
+          <div class="msg bot">👋 Bonjour ! Je suis l'assistant de <strong id="bot-biz-inline">Mon Commerce</strong>. Comment puis-je vous aider ?</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="Votre message..." onkeydown="if(event.key==='Enter')sendMsg()" />
+          <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: FICHES PRODUITS -->
+  <div id="panel-ecom" class="panel">
+    <div class="section-title">Fiches Produits <span>E-commerce</span></div>
+    <div class="section-desc">Génère des descriptions optimisées SEO pour Shopify, WooCommerce. Vendez 5–20€ la fiche.</div>
+
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Revenu estimé / fiche</div><div class="stat-value">5–20€</div></div>
+      <div class="stat-card"><div class="stat-label">Optimisation</div><div class="stat-value">SEO ✓</div></div>
+      <div class="stat-card"><div class="stat-label">Fiches possibles / heure</div><div class="stat-value">×30</div></div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="field">
+          <label>Nom du produit</label>
+          <input id="e-name" placeholder="ex: Crème hydratante bio 50ml" />
+        </div>
+        <div class="field">
+          <label>Catégorie</label>
+          <select id="e-category">
+            <option>Beauté & Cosmétiques</option>
+            <option>Mode & Vêtements</option>
+            <option>Tech & Électronique</option>
+            <option>Maison & Déco</option>
+            <option>Sport & Fitness</option>
+            <option>Alimentation</option>
+            <option>Autre</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Prix (€)</label>
+          <input id="e-price" type="number" placeholder="29.90" />
+        </div>
+        <div class="field">
+          <label>Cible client</label>
+          <input id="e-target" placeholder="ex: femmes 25-40 ans, sportifs..." />
+        </div>
+      </div>
+      <div class="field">
+        <label>Caractéristiques / Points forts</label>
+        <textarea id="e-features" rows="3" placeholder="ex: bio, certifié, sans paraben, fabriqué en France..."></textarea>
+      </div>
+      <div class="field">
+        <label>Style de rédaction</label>
+        <div class="chips" id="style-chips">
+          <div class="chip selected" onclick="selectChip(this,'style-chips')">Luxe & Premium</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Naturel & Bio</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Technique & Pro</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Fun & Jeune</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Minimaliste</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-generate" id="btn-ecom" onclick="generateEcom()">⚡ Générer la fiche</button>
+    <div class="output-box" id="out-ecom">
+      <div class="output-header">
+        <span class="output-label">✦ Fiche produit générée</span>
+        <button class="copy-btn" onclick="copyOutput('content-ecom',this)">Copier</button>
+      </div>
+      <div class="output-content" id="content-ecom"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// TAB SWITCHING
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// CHIPS
+function selectChip(el, groupId) {
+  document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function getSelectedChip(groupId) {
+  const sel = document.querySelector('#' + groupId + ' .chip.selected');
+  return sel ? sel.textContent : '';
+}
+
+// COPY
+function copyOutput(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    btn.textContent = '✓ Copié !';
+    setTimeout(() => btn.textContent = 'Copier', 1800);
+  });
+}
+
+// STREAM TEXT
+function streamText(el, text) {
+  el.textContent = '';
+  let i = 0;
+  const iv = setInterval(() => {
+    el.textContent += text[i++];
+    if (i >= text.length) clearInterval(iv);
+  }, 10);
+}
+
+// API CALL
+async function callClaude(prompt, systemPrompt, history) {
+  const messages = history ? history : [{ role: 'user', content: prompt }];
+  const body = { model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages };
+  if (systemPrompt) body.system = systemPrompt;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content?.map(b => b.text || '').join('') || '';
+}
+
+function loadingBtn(id, loading) {
+  const btn = document.getElementById(id);
+  if (loading) {
+    btn._orig = btn.innerHTML;
+    btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> Génération en cours...';
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn._orig;
+    btn.disabled = false;
+  }
+}
+
+// ============================
+// 1. SOCIAL POSTS
+// ============================
+async function generateSocial() {
+  const platform = document.getElementById('s-platform').value;
+  const sector = document.getElementById('s-sector').value || 'business générique';
+  const topic = document.getElementById('s-topic').value || 'conseil du jour';
+  const tone = getSelectedChip('tone-chips') || 'Inspirant';
+
+  loadingBtn('btn-social', true);
+  const outBox = document.getElementById('out-social');
+  const content = document.getElementById('content-social');
+  outBox.style.display = 'block';
+  content.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Tu es un expert en marketing digital et copywriting.
+Génère un post ${platform} professionnel pour le secteur : ${sector}.
+Sujet/message clé : ${topic}
+Ton souhaité : ${tone}
+
+Pour Instagram : accroche forte en 1ère ligne, corps engageant (150-200 mots), CTA clair, emojis pertinents, 8-10 hashtags.
+Pour LinkedIn : structure aérée avec sauts de ligne, insight de valeur, ton professionnel mais humain, CTA discret.
+Si les deux plateformes sont demandées, fais deux versions bien séparées avec un titre pour chacune.
+
+Sois créatif, évite le style générique, adapte au secteur. Réponds directement avec le(s) post(s), sans introduction ni explication.`;
+
+  try {
+    const result = await callClaude(prompt);
+    streamText(content, result);
+  } catch(e) {
+    content.textContent = '⚠️ Erreur : ' + e.message + '\n\nVérifiez votre connexion internet.';
+  }
+  loadingBtn('btn-social', false);
+}
+
+// ============================
+// 2. CHATBOT
+// ============================
+const chatHistory = [];
+
+function updateBotName(name) {
+  document.getElementById('bot-display-name').textContent = name || 'Assistant IA';
+  document.getElementById('bot-biz-inline').textContent = name || 'votre commerce';
+}
+
+function resetChat() {
+  chatHistory.length = 0;
+  const name = document.getElementById('bot-business').value || 'Mon Commerce';
+  document.getElementById('chat-messages').innerHTML = `<div class="msg bot">👋 Bonjour ! Je suis l'assistant de <strong>${name}</strong>. Comment puis-je vous aider ?</div>`;
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const msgs = document.getElementById('chat-messages');
+  const sendBtn = document.getElementById('send-btn');
+
+  msgs.innerHTML += `<div class="msg user">${text}</div>`;
+  input.value = '';
+  sendBtn.disabled = true;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  const typing = document.createElement('div');
+  typing.className = 'msg bot';
+  typing.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  chatHistory.push({ role: 'user', content: text });
+
+  const business = document.getElementById('bot-business').value || 'Mon Commerce';
+  const type = document.getElementById('bot-type').value;
+  const info = document.getElementById('bot-info').value;
+
+  const sys = `Tu es l'assistant client IA de "${business}", un(e) ${type}.
+Informations importantes sur ce business : ${info}
+Réponds en français, de façon chaleureuse, concise et professionnelle. Maximum 2-3 phrases.
+Si tu ne sais pas, dis-le honnêtement et propose de contacter directement le commerce.`;
+
+  try {
+    const reply = await callClaude(null, sys, [...chatHistory]);
+    chatHistory.push({ role: 'assistant', content: reply });
+    typing.textContent = reply;
+  } catch(e) {
+    typing.textContent = '⚠️ Erreur de connexion.';
+    chatHistory.pop();
+  }
+
+  sendBtn.disabled = false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMsg();
+});
+
+// ============================
+// 3. FICHES PRODUITS
+// ============================
+async function generateEcom() {
+  const name = document.getElementById('e-name').value || 'Produit sans nom';
+  const category = document.getElementById('e-category').value;
+  const price = document.getElementById('e-price').value;
+  const target = document.getElementById('e-target').value || 'grand public';
+  const features = document.getElementById('e-features').value || 'qualité premium';
+  const style = getSelectedChip('style-chips') || 'Luxe & Premium';
+
+  loadingBtn('btn-ecom', true);
+  const outBox = document.getElementById('out-ecom');
+  const content = document.getElementById('content-ecom');
+  outBox.style.display = 'block';
+  content.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Tu es un expert en copywriting e-commerce et SEO.
+Génère une fiche produit complète et optimisée pour :
+
+Produit : ${name}
+Catégorie : ${category}
+Prix : ${price ? price + '€' : 'non précisé'}
+Cible : ${target}
+Points forts / caractéristiques : ${features}
+Style de rédaction : ${style}
+
+Structure exacte à respecter :
+
+TITRE SEO
+(60 caractères max, accrocheur, avec mot-clé principal)
+
+DESCRIPTION COURTE
+(2-3 phrases percutantes pour l'aperçu produit)
+
+DESCRIPTION LONGUE
+(150-200 mots, persuasive, naturellement optimisée SEO, sans sur-optimisation)
+
+POINTS FORTS
+• Point 1
+• Point 2
+• Point 3
+• Point 4
+• Point 5
+
+META DESCRIPTION
+(160 caractères max pour Google, avec CTA)
+
+Adapte parfaitement au style demandé. Réponds directement sans introduction.`;
+
+  try {
+    const result = await callClaude(prompt);
+    streamText(content, result);
+  } catch(e) {
+    content.textContent = '⚠️ Erreur : ' + e.message;
+  }
+  loadingBtn('btn-ecom', false);
+}
+</script>
+</body>
+</html>
