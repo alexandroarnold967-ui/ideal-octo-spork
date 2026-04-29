@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyAI Suite v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f; --surface: #12121a; --border: #1e1e2e;
+    --accent: #c8ff00; --accent2: #ff6b35; --accent3: #7c3aed;
+    --text: #e8e8f0; --muted: #6b6b80; --card: #161622;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', monospace; min-height: 100vh; overflow-x: hidden; }
+
+  /* HEADER */
+  .header { padding: 16px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--accent); color: #000; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 100px; letter-spacing: 1px; text-transform: uppercase; }
+  .lang-select { background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px; padding: 6px 10px; border-radius: 6px; outline: none; cursor: pointer; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 2px; padding: 16px 28px 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 9px 16px; cursor: pointer; font-size: 11px; font-family: 'Syne', sans-serif; font-weight: 700; letter-spacing: 0.5px; border-radius: 8px 8px 0 0; border: 1px solid transparent; border-bottom: none; color: var(--muted); transition: all 0.2s; background: none; text-transform: uppercase; white-space: nowrap; }
+  .tab:hover { color: var(--text); background: var(--surface); }
+  .tab.active { color: var(--accent); background: var(--surface); border-color: var(--border); border-bottom-color: var(--surface); margin-bottom: -1px; }
+
+  /* PANELS */
+  .panels { padding: 28px; max-width: 920px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+  .section-title span { color: var(--accent); }
+  .section-desc { color: var(--muted); font-size: 12px; line-height: 1.6; margin-bottom: 20px; }
+
+  .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 3px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--accent); }
+
+  /* FORM */
+  .form-grid { display: grid; gap: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 7px; }
+  input, select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; padding: 11px 14px; border-radius: 8px; transition: border-color 0.2s; outline: none; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+  .chip { padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); font-size: 11px; cursor: pointer; transition: all 0.15s; color: var(--muted); user-select: none; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.selected { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 500; }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  .btn-generate { background: var(--accent); color: #000; border: none; padding: 12px 28px; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 7px; }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,255,0,0.25); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-icon { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 11px 16px; font-family: 'DM Mono', monospace; font-size: 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-icon:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 9px 18px; font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+  .btn-secondary:hover { border-color: var(--muted); }
+
+  /* OUTPUT */
+  .output-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-top: 20px; display: none; }
+  .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+  .output-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .output-actions { display: flex; gap: 7px; }
+  .copy-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-size: 11px; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.15s; }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pdf-btn { background: none; border: 1px solid var(--border); color: var(--muted); font-size: 11px; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-family: 'DM Mono', monospace; transition: all 0.15s; }
+  .pdf-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .output-content { font-size: 13px; line-height: 1.8; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+
+  /* HISTORY */
+  .history-section { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 20px; }
+  .history-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center; }
+  .history-list { display: grid; gap: 8px; max-height: 240px; overflow-y: auto; }
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; cursor: pointer; transition: border-color 0.15s; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .history-item:hover { border-color: var(--accent); }
+  .history-item-text { font-size: 11px; color: var(--muted); line-height: 1.5; flex: 1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .history-item-meta { font-size: 10px; color: var(--muted); white-space: nowrap; text-align: right; }
+  .history-item-del { color: var(--muted); font-size: 14px; cursor: pointer; flex-shrink: 0; opacity: 0.5; }
+  .history-item-del:hover { opacity: 1; color: var(--accent2); }
+  .history-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 20px; }
+
+  /* CHATBOT */
+  .chat-container { display: grid; grid-template-columns: 230px 1fr; gap: 16px; height: 490px; }
+  .chat-config { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; }
+  .chat-config-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+  .chat-window { background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-header { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .bot-avatar { width: 30px; height: 30px; background: var(--accent3); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .bot-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .bot-status { font-size: 10px; color: var(--accent); }
+  .status-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 4px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .messages { flex: 1; padding: 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+  .msg { max-width: 82%; padding: 9px 13px; border-radius: 12px; font-size: 12px; line-height: 1.6; animation: msgIn 0.2s ease; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+  .msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+  .msg.user { background: var(--accent3); align-self: flex-end; color: #fff; }
+  .chat-input-row { padding: 10px 13px; border-top: 1px solid var(--border); display: flex; gap: 7px; }
+  .chat-input { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'DM Mono', monospace; font-size: 12px; padding: 9px 13px; border-radius: 8px; outline: none; }
+  .chat-input:focus { border-color: var(--accent3); }
+  .send-btn { background: var(--accent3); border: none; color: #fff; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: opacity 0.15s; flex-shrink: 0; }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* BRAND NAME PANEL */
+  .brand-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+  .brand-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; position: relative; }
+  .brand-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .brand-card.picked { border-color: var(--accent); background: rgba(200,255,0,0.05); }
+  .brand-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 5px; color: var(--text); }
+  .brand-tagline { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .brand-type { font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .brand-copy { position: absolute; top: 10px; right: 10px; opacity: 0; font-size: 11px; background: var(--accent); color: #000; border: none; border-radius: 4px; padding: 3px 8px; cursor: pointer; transition: opacity 0.15s; font-family: 'DM Mono', monospace; font-weight: 500; }
+  .brand-card:hover .brand-copy { opacity: 1; }
+
+  /* LOADING */
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+  .loading-dots span { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: bounce 1.2s infinite ease-in-out; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 620px) {
+    .panels { padding: 14px; }
+    .form-row { grid-template-columns: 1fr; }
+    .stats-bar { grid-template-columns: 1fr 1fr; }
+    .chat-container { grid-template-columns: 1fr; height: auto; }
+    .chat-config { display: none; }
+    .chat-window { height: 380px; }
+    .brand-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Money<span>AI</span> <span style="color:var(--muted);font-size:13px;font-weight:400">v2</span></div>
+  <div class="header-right">
+    <select class="lang-select" id="app-lang" onchange="setLang(this.value)">
+      <option value="fr">🇫🇷 Français</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="ar">🇩🇿 Arabe</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="de">🇩🇪 Deutsch</option>
+    </select>
+    <div class="badge">✦ 4 outils</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('social',this)">📱 Posts Social</button>
+  <button class="tab" onclick="switchTab('chatbot',this)">🤖 Chatbot</button>
+  <button class="tab" onclick="switchTab('ecom',this)">🛍️ Fiches Produits</button>
+  <button class="tab" onclick="switchTab('brand',this)">✨ Nom de Marque</button>
+</div>
+
+<div class="panels">
+
+  <!-- ===== PANEL 1: POSTS SOCIAL ===== -->
+  <div id="panel-social" class="panel active">
+    <div class="section-title">Posts <span>Sociaux</span></div>
+    <div class="section-desc">Génère des posts Instagram & LinkedIn à revendre. 15–50€ par post.</div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Revenu / post</div><div class="stat-value">15–50€</div></div>
+      <div class="stat-card"><div class="stat-label">Génération</div><div class="stat-value">~10s</div></div>
+      <div class="stat-card"><div class="stat-label">Posts / heure</div><div class="stat-value">×20</div></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="field"><label>Plateforme</label>
+          <select id="s-platform">
+            <option>Instagram</option><option>LinkedIn</option>
+            <option>Instagram + LinkedIn</option><option>Twitter/X</option>
+          </select>
+        </div>
+        <div class="field"><label>Secteur</label><input id="s-sector" placeholder="ex: coaching, restaurant..." /></div>
+      </div>
+      <div class="field"><label>Sujet / Message clé</label><input id="s-topic" placeholder="ex: lancement d'un service, conseil du jour..." /></div>
+      <div class="field"><label>Ton</label>
+        <div class="chips" id="tone-chips">
+          <div class="chip selected" onclick="selectChip(this,'tone-chips')">Inspirant</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Professionnel</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Humour</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Éducatif</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Urgent</div>
+          <div class="chip" onclick="selectChip(this,'tone-chips')">Storytelling</div>
+        </div>
+      </div>
+      <div class="field"><label>Options</label>
+        <div class="chips">
+          <div class="chip selected" onclick="this.classList.toggle('selected')">Emojis</div>
+          <div class="chip selected" onclick="this.classList.toggle('selected')">Hashtags</div>
+          <div class="chip" onclick="this.classList.toggle('selected')">Call-to-action</div>
+          <div class="chip" onclick="this.classList.toggle('selected')">Question finale</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-generate" id="btn-social" onclick="generateSocial()">⚡ Générer</button>
+    </div>
+    <div class="output-box" id="out-social">
+      <div class="output-header">
+        <span class="output-label">✦ Post généré</span>
+        <div class="output-actions">
+          <button class="copy-btn" onclick="copyOutput('content-social',this)">📋 Copier</button>
+          <button class="pdf-btn" onclick="exportPDF('content-social','Post_Social')">📄 PDF</button>
+        </div>
+      </div>
+      <div class="output-content" id="content-social"></div>
+    </div>
+    <div class="history-section">
+      <div class="history-title">
+        <span>🕘 Historique</span>
+        <button class="btn-secondary" onclick="clearHistory('social')">Effacer</button>
+      </div>
+      <div class="history-list" id="hist-social"><div class="history-empty">Aucune génération pour l'instant.</div></div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL 2: CHATBOT ===== -->
+  <div id="panel-chatbot" class="panel">
+    <div class="section-title">Chatbot <span>Client IA</span></div>
+    <div class="section-desc">Configure un assistant pour une PME. Proposez-le à 100–500€/mois.</div>
+    <div class="chat-container">
+      <div class="chat-config">
+        <div class="chat-config-title">Configuration</div>
+        <div class="field"><label>Nom du business</label>
+          <input id="bot-business" value="Mon Commerce" oninput="updateBotName(this.value)" />
+        </div>
+        <div class="field"><label>Type</label>
+          <select id="bot-type">
+            <option>Restaurant</option><option selected>Salon de beauté</option>
+            <option>E-commerce</option><option>Coaching</option>
+            <option>Immobilier</option><option>Autre PME</option>
+          </select>
+        </div>
+        <div class="field"><label>Infos / FAQ</label>
+          <textarea id="bot-info" rows="5">Ouvert lun-sam 9h-19h. Colorations naturelles. RDV en ligne ou par téléphone.</textarea>
+        </div>
+        <div class="field"><label>Langue du bot</label>
+          <select id="bot-lang">
+            <option value="français">🇫🇷 Français</option>
+            <option value="english">🇬🇧 English</option>
+            <option value="arabe">🇩🇿 Arabe</option>
+            <option value="español">🇪🇸 Español</option>
+          </select>
+        </div>
+        <button class="btn-secondary" onclick="resetChat()">↺ Reset chat</button>
+      </div>
+      <div class="chat-window">
+        <div class="chat-header">
+          <div class="bot-avatar">🤖</div>
+          <div>
+            <div class="bot-name" id="bot-display-name">Mon Commerce</div>
+            <div class="bot-status"><span class="status-dot"></span>En ligne</div>
+          </div>
+        </div>
+        <div class="messages" id="chat-messages">
+          <div class="msg bot">👋 Bonjour ! Je suis l'assistant de <strong id="bot-biz-inline">Mon Commerce</strong>. Comment puis-je vous aider ?</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="Votre message..." onkeydown="if(event.key==='Enter')sendMsg()" />
+          <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL 3: FICHES PRODUITS ===== -->
+  <div id="panel-ecom" class="panel">
+    <div class="section-title">Fiches <span>Produits</span></div>
+    <div class="section-desc">Descriptions SEO pour Shopify, WooCommerce. 5–20€ la fiche.</div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-label">Revenu / fiche</div><div class="stat-value">5–20€</div></div>
+      <div class="stat-card"><div class="stat-label">SEO</div><div class="stat-value">✓</div></div>
+      <div class="stat-card"><div class="stat-label">Fiches / heure</div><div class="stat-value">×30</div></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="field"><label>Nom du produit</label><input id="e-name" placeholder="ex: Crème bio 50ml" /></div>
+        <div class="field"><label>Catégorie</label>
+          <select id="e-category">
+            <option>Beauté & Cosmétiques</option><option>Mode & Vêtements</option>
+            <option>Tech & Électronique</option><option>Maison & Déco</option>
+            <option>Sport & Fitness</option><option>Alimentation</option><option>Autre</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Prix (€)</label><input id="e-price" type="number" placeholder="29.90" /></div>
+        <div class="field"><label>Cible client</label><input id="e-target" placeholder="ex: femmes 25-40 ans..." /></div>
+      </div>
+      <div class="field"><label>Caractéristiques</label>
+        <textarea id="e-features" rows="3" placeholder="ex: bio, certifié, sans paraben, made in France..."></textarea>
+      </div>
+      <div class="field"><label>Style</label>
+        <div class="chips" id="style-chips">
+          <div class="chip selected" onclick="selectChip(this,'style-chips')">Luxe & Premium</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Naturel & Bio</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Technique & Pro</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Fun & Jeune</div>
+          <div class="chip" onclick="selectChip(this,'style-chips')">Minimaliste</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-generate" id="btn-ecom" onclick="generateEcom()">⚡ Générer</button>
+    </div>
+    <div class="output-box" id="out-ecom">
+      <div class="output-header">
+        <span class="output-label">✦ Fiche générée</span>
+        <div class="output-actions">
+          <button class="copy-btn" onclick="copyOutput('content-ecom',this)">📋 Copier</button>
+          <button class="pdf-btn" onclick="exportPDF('content-ecom','Fiche_Produit')">📄 PDF</button>
+        </div>
+      </div>
+      <div class="output-content" id="content-ecom"></div>
+    </div>
+    <div class="history-section">
+      <div class="history-title">
+        <span>🕘 Historique</span>
+        <button class="btn-secondary" onclick="clearHistory('ecom')">Effacer</button>
+      </div>
+      <div class="history-list" id="hist-ecom"><div class="history-empty">Aucune génération pour l'instant.</div></div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL 4: NOM DE MARQUE ===== -->
+  <div id="panel-brand" class="panel">
+    <div class="section-title">Nom de <span>Marque</span></div>
+    <div class="section-desc">Génère des noms de business uniques avec slogan. Parfait pour toi ou tes clients.</div>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="field"><label>Secteur / Activité</label><input id="b-sector" placeholder="ex: coaching bien-être, tech, mode..." /></div>
+        <div class="field"><label>Cible</label><input id="b-target" placeholder="ex: entrepreneurs, femmes 30+, jeunes..." /></div>
+      </div>
+      <div class="field"><label>Valeurs / Ambiance</label><input id="b-values" placeholder="ex: moderne, luxe, naturel, fun, sérieux..." /></div>
+      <div class="field"><label>Style du nom</label>
+        <div class="chips" id="bstyle-chips">
+          <div class="chip selected" onclick="selectChip(this,'bstyle-chips')">Court & Percutant</div>
+          <div class="chip" onclick="selectChip(this,'bstyle-chips')">Élégant & Luxe</div>
+          <div class="chip" onclick="selectChip(this,'bstyle-chips')">Tech & Moderne</div>
+          <div class="chip" onclick="selectChip(this,'bstyle-chips')">Naturel & Doux</div>
+          <div class="chip" onclick="selectChip(this,'bstyle-chips')">International</div>
+          <div class="chip" onclick="selectChip(this,'bstyle-chips')">Français / Local</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Langue préférée</label>
+          <select id="b-lang">
+            <option value="français">🇫🇷 Français</option>
+            <option value="anglais">🇬🇧 Anglais</option>
+            <option value="mixte français/anglais">🌍 Mixte</option>
+          </select>
+        </div>
+        <div class="field"><label>Nombre de propositions</label>
+          <select id="b-count">
+            <option value="6">6 noms</option>
+            <option value="9" selected>9 noms</option>
+            <option value="12">12 noms</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-generate" id="btn-brand" onclick="generateBrand()">✨ Générer les noms</button>
+    </div>
+    <div id="brand-loading" style="display:none;margin-top:20px;text-align:center;padding:30px;">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;">Création des noms en cours...</div>
+    </div>
+    <div class="brand-grid" id="brand-grid"></div>
+    <div class="history-section">
+      <div class="history-title">
+        <span>🕘 Historique</span>
+        <button class="btn-secondary" onclick="clearHistory('brand')">Effacer</button>
+      </div>
+      <div class="history-list" id="hist-brand"><div class="history-empty">Aucune génération pour l'instant.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========================
+// LANGUAGE CONFIG
+// ========================
+const LANG = {
+  fr: { gen:"Générer", generating:"Génération en cours...", copy:"📋 Copier", copied:"✓ Copié !", pdf:"📄 PDF", history:"🕘 Historique", clear:"Effacer", empty:"Aucune génération pour l'instant.", restore:"(cliquer pour restaurer)" },
+  en: { gen:"Generate", generating:"Generating...", copy:"📋 Copy", copied:"✓ Copied!", pdf:"📄 PDF", history:"🕘 History", clear:"Clear", empty:"No generations yet.", restore:"(click to restore)" },
+  ar: { gen:"توليد", generating:"جاري التوليد...", copy:"📋 نسخ", copied:"✓ تم النسخ!", pdf:"📄 PDF", history:"🕘 السجل", clear:"مسح", empty:"لا توليدات حتى الآن.", restore:"(انقر للاستعادة)" },
+  es: { gen:"Generar", generating:"Generando...", copy:"📋 Copiar", copied:"✓ Copiado!", pdf:"📄 PDF", history:"🕘 Historial", clear:"Borrar", empty:"Sin generaciones aún.", restore:"(clic para restaurar)" },
+  de: { gen:"Generieren", generating:"Wird generiert...", copy:"📋 Kopieren", copied:"✓ Kopiert!", pdf:"📄 PDF", history:"🕘 Verlauf", clear:"Löschen", empty:"Noch keine Generierungen.", restore:"(klicken zum Wiederherstellen)" }
+};
+let currentLang = 'fr';
+function setLang(l) { currentLang = l; }
+function t(k) { return (LANG[currentLang]||LANG.fr)[k] || k; }
+
+// ========================
+// TABS
+// ========================
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ========================
+// CHIPS
+// ========================
+function selectChip(el, groupId) {
+  document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function getSelectedChip(groupId) {
+  const sel = document.querySelector('#' + groupId + ' .chip.selected');
+  return sel ? sel.textContent : '';
+}
+
+// ========================
+// COPY & PDF
+// ========================
+function copyOutput(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = t('copied');
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text);
+}
+
+function exportPDF(contentId, filename) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const text = document.getElementById(contentId).textContent;
+  const lines = doc.splitTextToSize(text, 180);
+  doc.setFont('helvetica');
+  doc.setFontSize(11);
+  doc.text(lines, 15, 20);
+  doc.save(filename + '_' + new Date().toISOString().slice(0,10) + '.pdf');
+}
+
+// ========================
+// STREAM TEXT
+// ========================
+function streamText(el, text, cb) {
+  el.textContent = '';
+  let i = 0;
+  const iv = setInterval(() => {
+    el.textContent += text[i++];
+    if (i >= text.length) { clearInterval(iv); if(cb) cb(); }
+  }, 9);
+}
+
+// ========================
+// API CALL
+// ========================
+async function callClaude(prompt, systemPrompt, history) {
+  const messages = history ? history : [{ role: 'user', content: prompt }];
+  const body = { model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages };
+  if (systemPrompt) body.system = systemPrompt;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content?.map(b => b.text || '').join('') || '';
+}
+
+function loadingBtn(id, loading, label) {
+  const btn = document.getElementById(id);
+  if (loading) {
+    btn._orig = btn.innerHTML;
+    btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> ' + t('generating');
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = btn._orig || label || '⚡ Générer';
+    btn.disabled = false;
+  }
+}
+
+// ========================
+// HISTORY SYSTEM
+// ========================
+const historyData = { social: [], ecom: [], brand: [] };
+
+function addToHistory(panel, text, label) {
+  const entry = { text, label, time: new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'}) };
+  historyData[panel].unshift(entry);
+  if (historyData[panel].length > 15) historyData[panel].pop();
+  renderHistory(panel);
+}
+
+function renderHistory(panel) {
+  const container = document.getElementById('hist-' + panel);
+  if (!historyData[panel].length) {
+    container.innerHTML = `<div class="history-empty">${t('empty')}</div>`;
+    return;
+  }
+  container.innerHTML = historyData[panel].map((e, i) => `
+    <div class="history-item" onclick="restoreHistory('${panel}',${i})">
+      <div>
+        <div class="history-item-text">${e.label || e.text.slice(0,100)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <div class="history-item-meta">${e.time}</div>
+        <span class="history-item-del" onclick="event.stopPropagation();deleteHistory('${panel}',${i})">✕</span>
+      </div>
+    </div>`).join('');
+}
+
+function restoreHistory(panel, idx) {
+  const entry = historyData[panel][idx];
+  if (!entry) return;
+  if (panel === 'brand') {
+    try {
+      const names = JSON.parse(entry.text);
+      renderBrandCards(names);
+    } catch(e) {}
+  } else {
+    const outBox = document.getElementById('out-' + panel);
+    const content = document.getElementById('content-' + panel);
+    outBox.style.display = 'block';
+    content.textContent = entry.text;
+    outBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function deleteHistory(panel, idx) {
+  historyData[panel].splice(idx, 1);
+  renderHistory(panel);
+}
+
+function clearHistory(panel) {
+  historyData[panel] = [];
+  renderHistory(panel);
+}
+
+// ========================
+// 1. SOCIAL POSTS
+// ========================
+async function generateSocial() {
+  const platform = document.getElementById('s-platform').value;
+  const sector = document.getElementById('s-sector').value || 'business';
+  const topic = document.getElementById('s-topic').value || 'conseil du jour';
+  const tone = getSelectedChip('tone-chips') || 'Inspirant';
+  const lang = currentLang === 'fr' ? 'français' : currentLang === 'en' ? 'english' : currentLang === 'ar' ? 'arabe' : currentLang === 'es' ? 'español' : 'allemand';
+
+  loadingBtn('btn-social', true);
+  const outBox = document.getElementById('out-social');
+  const content = document.getElementById('content-social');
+  outBox.style.display = 'block';
+  content.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Tu es un expert en marketing digital.
+Génère un post ${platform} professionnel pour : ${sector}.
+Sujet : ${topic} | Ton : ${tone}
+LANGUE DE RÉPONSE : ${lang}
+
+Pour Instagram : accroche forte, corps 150-200 mots, CTA, emojis, 8-10 hashtags.
+Pour LinkedIn : structure aérée, insight de valeur, ton professionnel, CTA discret.
+Si les deux : deux versions bien séparées avec titre.
+Réponds directement avec le post, sans introduction.`;
+
+  try {
+    const result = await callClaude(prompt);
+    streamText(content, result, () => addToHistory('social', result, `${platform} — ${topic.slice(0,50)}`));
+  } catch(e) { content.textContent = '⚠️ Erreur : ' + e.message; }
+  loadingBtn('btn-social', false);
+}
+
+// ========================
+// 2. CHATBOT
+// ========================
+const chatHistory = [];
+function updateBotName(name) {
+  document.getElementById('bot-display-name').textContent = name || 'Assistant IA';
+  document.getElementById('bot-biz-inline').textContent = name || 'votre commerce';
+}
+function resetChat() {
+  chatHistory.length = 0;
+  const name = document.getElementById('bot-business').value || 'Mon Commerce';
+  document.getElementById('chat-messages').innerHTML = `<div class="msg bot">👋 Bonjour ! Je suis l'assistant de <strong>${name}</strong>. Comment puis-je vous aider ?</div>`;
+}
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const msgs = document.getElementById('chat-messages');
+  const sendBtn = document.getElementById('send-btn');
+  msgs.innerHTML += `<div class="msg user">${text}</div>`;
+  input.value = '';
+  sendBtn.disabled = true;
+  msgs.scrollTop = msgs.scrollHeight;
+  const typing = document.createElement('div');
+  typing.className = 'msg bot';
+  typing.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+  chatHistory.push({ role: 'user', content: text });
+  const business = document.getElementById('bot-business').value || 'Mon Commerce';
+  const type = document.getElementById('bot-type').value;
+  const info = document.getElementById('bot-info').value;
+  const botLang = document.getElementById('bot-lang').value;
+  const sys = `Tu es l'assistant client de "${business}", un(e) ${type}. Infos : ${info}
+Réponds en ${botLang}, de façon chaleureuse et concise. 2-3 phrases max.`;
+  try {
+    const reply = await callClaude(null, sys, [...chatHistory]);
+    chatHistory.push({ role: 'assistant', content: reply });
+    typing.textContent = reply;
+  } catch(e) {
+    typing.textContent = '⚠️ Erreur.';
+    chatHistory.pop();
+  }
+  sendBtn.disabled = false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('chat-input');
+  if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+});
+
+// ========================
+// 3. FICHES PRODUITS
+// ========================
+async function generateEcom() {
+  const name = document.getElementById('e-name').value || 'Produit';
+  const category = document.getElementById('e-category').value;
+  const price = document.getElementById('e-price').value;
+  const target = document.getElementById('e-target').value || 'grand public';
+  const features = document.getElementById('e-features').value || 'qualité premium';
+  const style = getSelectedChip('style-chips') || 'Luxe & Premium';
+  const lang = currentLang === 'fr' ? 'français' : currentLang === 'en' ? 'english' : currentLang === 'ar' ? 'arabe' : currentLang === 'es' ? 'español' : 'allemand';
+
+  loadingBtn('btn-ecom', true);
+  const outBox = document.getElementById('out-ecom');
+  const content = document.getElementById('content-ecom');
+  outBox.style.display = 'block';
+  content.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Tu es un expert e-commerce et SEO. LANGUE : ${lang}.
+Génère une fiche produit complète pour :
+Produit : ${name} | Catégorie : ${category} | Prix : ${price ? price+'€' : 'non précisé'}
+Cible : ${target} | Points forts : ${features} | Style : ${style}
+
+Structure exacte :
+TITRE SEO (60 car. max)
+DESCRIPTION COURTE (2-3 phrases)
+DESCRIPTION LONGUE (150-200 mots, SEO naturel)
+POINTS FORTS (5 bullet points)
+META DESCRIPTION (160 car. max)
+
+Réponds directement sans introduction.`;
+
+  try {
+    const result = await callClaude(prompt);
+    streamText(content, result, () => addToHistory('ecom', result, `${name} — ${category}`));
+  } catch(e) { content.textContent = '⚠️ Erreur : ' + e.message; }
+  loadingBtn('btn-ecom', false);
+}
+
+// ========================
+// 4. NOM DE MARQUE
+// ========================
+async function generateBrand() {
+  const sector = document.getElementById('b-sector').value || 'business';
+  const target = document.getElementById('b-target').value || 'grand public';
+  const values = document.getElementById('b-values').value || 'moderne, professionnel';
+  const style = getSelectedChip('bstyle-chips') || 'Court & Percutant';
+  const lang = document.getElementById('b-lang').value;
+  const count = document.getElementById('b-count').value;
+
+  const btn = document.getElementById('btn-brand');
+  btn.disabled = true;
+  btn._orig = btn.innerHTML;
+  btn.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div> Création...';
+  document.getElementById('brand-loading').style.display = 'block';
+  document.getElementById('brand-grid').innerHTML = '';
+
+  const prompt = `Tu es un expert en branding et naming.
+Génère ${count} noms de marque uniques pour :
+Secteur : ${sector} | Cible : ${target} | Valeurs : ${values}
+Style : ${style} | Langue : ${lang}
+
+Réponds UNIQUEMENT avec un JSON valide (aucun texte avant ou après), tableau de ${count} objets :
+[
+  {"name":"NomMarque","tagline":"Slogan court accrocheur (max 8 mots)","type":"type de nom (ex: néologisme, métaphore, acronyme...)"},
+  ...
+]
+Pas de markdown, pas d'explication. JSON pur uniquement.`;
+
+  try {
+    const result = await callClaude(prompt);
+    const clean = result.replace(/```json|```/g, '').trim();
+    const names = JSON.parse(clean);
+    renderBrandCards(names);
+    addToHistory('brand', JSON.stringify(names), `${sector} — ${count} noms générés`);
+  } catch(e) {
+    document.getElementById('brand-grid').innerHTML = `<div style="color:var(--accent2);font-size:12px;grid-column:1/-1;padding:16px;">⚠️ Erreur : ${e.message}</div>`;
+  }
+
+  document.getElementById('brand-loading').style.display = 'none';
+  btn.disabled = false;
+  btn.innerHTML = btn._orig;
+}
+
+function renderBrandCards(names) {
+  const grid = document.getElementById('brand-grid');
+  grid.innerHTML = names.map((n, i) => `
+    <div class="brand-card" onclick="this.classList.toggle('picked')">
+      <button class="brand-copy" onclick="event.stopPropagation();copyText('${n.name} — ${n.tagline}');this.textContent='✓';setTimeout(()=>this.textContent='Copier',1200)">Copier</button>
+      <div class="brand-type">${n.type || 'Nom de marque'}</div>
+      <div class="brand-name">${n.name}</div>
+      <div class="brand-tagline">"${n.tagline}"</div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
